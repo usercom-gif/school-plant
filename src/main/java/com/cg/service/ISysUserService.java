@@ -7,6 +7,8 @@ import com.cg.dto.GetUserListDTO;
 import com.cg.entity.SysUser;
 import com.cg.vo.UserListVO;
 
+import java.util.List;
+
 /**
  * <p>
  * 系统用户表 服务类

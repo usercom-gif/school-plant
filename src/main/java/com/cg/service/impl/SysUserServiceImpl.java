@@ -68,7 +68,17 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
     @Override
     public Page<UserListVO> getUserList(GetUserListDTO dto) {
         // Debug: Log the input parameters
-        System.out.println("getUserList called with: pageNum=" + dto.getPageNum() + ", pageSize=" + dto.getPageSize());
+        System.out.println("getUserList called with: pageNum=" + dto.getPageNum() + ", pageSize=" + dto.getPageSize() +
+                          ", username='" + dto.getUsername() + "', realName='" + dto.getRealName() +
+                          "', roleType=" + dto.getRoleType() + ", status=" + dto.getStatus());
+
+        // 验证分页参数
+        if (dto.getPageNum() == null || dto.getPageNum() <= 0) {
+            dto.setPageNum(1);
+        }
+        if (dto.getPageSize() == null || dto.getPageSize() <= 0) {
+            dto.setPageSize(10);
+        }
 
         // 构建查询条件
         LambdaQueryWrapper<SysUser> queryWrapper = new LambdaQueryWrapper<>();
@@ -100,27 +110,33 @@ public class SysUserServiceImpl extends ServiceImpl<SysUserMapper, SysUser> impl
         // 按创建时间倒序排列
         queryWrapper.orderByDesc(SysUser::getCreateTime);
 
-        // 执行分页查询
-        Page<SysUser> page = new Page<>(dto.getPageNum(), dto.getPageSize());
-        Page<SysUser> resultPage = this.page(page, queryWrapper);
+        try {
+            // 执行分页查询
+            Page<SysUser> page = new Page<>(dto.getPageNum(), dto.getPageSize());
+            Page<SysUser> resultPage = this.page(page, queryWrapper);
 
-        // Debug: Log the results
-        System.out.println("Query returned " + resultPage.getRecords().size() + " records out of " + resultPage.getTotal() + " total");
+            // Debug: Log the results
+            System.out.println("Query returned " + resultPage.getRecords().size() + " records out of " + resultPage.getTotal() + " total");
 
-        // 转换为VO对象
-        List<UserListVO> voList = resultPage.getRecords().stream()
-                .map(this::convertToVO)
-                .collect(Collectors.toList());
+            // 转换为VO对象
+            List<UserListVO> voList = resultPage.getRecords().stream()
+                    .map(this::convertToVO)
+                    .collect(Collectors.toList());
 
-        // 创建新的分页对象
-        Page<UserListVO> voPage = new Page<>();
-        voPage.setRecords(voList);
-        voPage.setCurrent(resultPage.getCurrent());
-        voPage.setSize(resultPage.getSize());
-        voPage.setTotal(resultPage.getTotal());
-        voPage.setPages(resultPage.getPages());
+            // 创建新的分页对象
+            Page<UserListVO> voPage = new Page<>();
+            voPage.setRecords(voList);
+            voPage.setCurrent(resultPage.getCurrent());
+            voPage.setSize(resultPage.getSize());
+            voPage.setTotal(resultPage.getTotal());
+            voPage.setPages(resultPage.getPages());
 
-        return voPage;
+            return voPage;
+        } catch (Exception e) {
+            System.err.println("分页查询发生异常: " + e.getMessage());
+            e.printStackTrace();
+            throw new RuntimeException("分页查询失败: " + e.getMessage(), e);
+        }
     }
 
     /**

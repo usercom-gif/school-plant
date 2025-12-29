@@ -87,10 +87,11 @@ public class UserController {
     public R<Page<UserListVO>> getUserList(@RequestBody GetUserListDTO dto) {
         try {
             Page<UserListVO> page = sysUserService.getUserList(dto);
+            log.info("查询用户列表成功，返回 {} 条记录", page.getRecords().size());
             return R.Success(page);
         } catch (Exception e) {
-            log.error("查询用户列表失败: {}", e.getMessage());
-            return R.Failed("查询用户列表失败");
+            log.error("查询用户列表失败: {}", e.getMessage(), e);
+            return R.Failed("查询用户列表失败: " + e.getMessage());
         }
     }
 
